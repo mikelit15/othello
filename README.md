@@ -22,6 +22,16 @@ Choosing an occupied square asks the human for new coordinates. A different case
 
 The move checker uses the same directional walk in two ways. It can count the discs a candidate would turn without changing the board, which is what the computer needs when comparing squares. For a chosen move it scans each successful direction again and flips those discs. This is also why the computer values a large immediate capture over a move that might be stronger several turns later. The runner counts turns even when a human forfeits, so the final score can be calculated with empty squares still on the board. [Board and player interface](Othello.hpp)
 
+## How the game can finish with open squares
+
+In one run of the compiled game, the human supplied in-range coordinates in row order. Many empty choices bracketed nothing, so those turns passed to O without placing a B. The computer could still flip discs on a later turn while captures remained. The final board contained seven O discs and no B discs. Fifty-seven squares were still open when the program announced the result.
+
+![Final terminal board with seven O discs and the printed result Player 2 won with 7 versus 0](docs/images/final-score.png)
+
+*The last board and score from that run. The reported score counts the discs on the board, including pieces that changed color.*
+
+To follow what happened, compare a forfeit with the next printed board. For an empty square with no capture, that square stays a dash and the turn counter moves on. For a capture, look outward from the new disc until a friendly disc closes the line. The intervening discs change to the mover's color. The runner stops at its 61-turn limit, even if neither player fills the board. Scanning all 64 squares at that point explains both the seven-point score and the many unused cells. Random opening order and computer tie choices can give a different final position on another run. [Move validation, turn counter and score](Othello.cpp)
+
 ## Playing a turn
 
 Compile with `g++ -std=c++11 main.cpp Othello.cpp Player.cpp -o othello` and start the executable. Enter the column first and the row second, using 0 through 7. A dash marks an empty square. An occupied square prompts again, while an empty square that flips nothing costs a turn.
